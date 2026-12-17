@@ -59,8 +59,8 @@ class Model:
 
     def cerca_itinerario(self,stato_i, num_stati):
 
-
-
+        self.cammino_migliore = []
+        self.peso_migliore = -1
 
         self.ricorsione(stato_i, num_stati, stato_i ,[stato_i], 0)
 
@@ -72,16 +72,18 @@ class Model:
         if ultimo_stato == stato_i and len(lista_parziale) == num_stati + 1:
             if peso_tot > self.peso_migliore:
                 self.peso_migliore = peso_tot
-                self.cammino_migliore = lista_parziale
+                self.cammino_migliore = lista_parziale.copy()
+            return
+        for v in self.G.neighbors(ultimo_stato):
+            if ((v not in lista_parziale and len(lista_parziale)) < num_stati or
+                    (v == stato_i and len(lista_parziale) == num_stati)):
+                peso = int(self.G[ultimo_stato][v]["weight"])
 
-        for v in self.G.neighbors(stato_i):
-            if v not in lista_parziale and v != ultimo_stato:
-                if len(lista_parziale) > num_stati + 1:
-                    return
-                peso = int(self.G[stato_i][v]["weight"])
-                ultimo_stato = v
                 lista_parziale.append(v)
-                self.ricorsione(stato_i, num_stati, ultimo_stato, lista_parziale, peso_tot+peso)
+
+                self.ricorsione(
+                    stato_i, num_stati, v, lista_parziale, peso_tot + peso
+                )
 
                 lista_parziale.pop()
 

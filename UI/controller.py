@@ -62,19 +62,49 @@ class Controller:
 
 
     def handle_cerca_itinerario(self, e):
+        self._view.txt_result.controls.clear()
         stato_i = self._view.ddStatoPartenza.value
-        num_stati = int(self._view.txtNumStati.value)
+        num_stati = self._view.txtNumStati.value
+        if num_stati is not None:
+            num_stati = int(num_stati)
+
 
         if num_stati < 3 or num_stati > 6:
             self._view.show_alert("inserisci un numero tra 3 e 6 compresi!")
         if num_stati is None:
             self._view.show_alert("inserisci una sigla dello stato")
 
-        self._view.txt_result.controls.clear()
+
         self._model.cerca_itinerario(stato_i, num_stati)
-        lista_percorso_migliore = self._model.cammino_migliore
+        percorso = self._model.cammino_migliore
         peso_migliore = self._model.peso_migliore
-        print(lista_percorso_migliore, peso_migliore)
+
+
+
+        if not percorso:
+            self._view.txt_result.controls.append(
+                ft.Text("Nessun itinerario trovato.")
+            )
+            self._view._page.update()
+            return
+
+        self._view.txt_result.controls.append(
+            ft.Text("Itinerario circolare migliore:")
+        )
+
+        for i in range(len(percorso)-1):
+            part = percorso[i]
+            arr = percorso[i+1]
+            peso = self._model.G[part][arr]["weight"]
+
+
+            self._view.txt_result.controls.append(ft.Text(f"{part} ----> {arr}  :  {peso}"))
+
+        self._view.txt_result.controls.append(
+            ft.Text(f"Punteggio complessivo: {peso_migliore}"))
+
+        self._view._page.update()
+
 
 
 
